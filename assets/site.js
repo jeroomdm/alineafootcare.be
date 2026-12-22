@@ -1,6 +1,6 @@
 // ALINEA — menu, "vandaag" en jaartal. Geen cookies, geen externe scripts.
 (function () {
-  // Openingsuren (0 = zondag). Gelijk houden met de tabel in index.html.
+  // Openingsuren (0 = zondag). Gelijk houden met UREN in tools/bouw.mjs.
   var HOURS = {
     0: [],
     1: [["08:00", "12:30"], ["13:00", "18:00"]],
@@ -19,46 +19,28 @@
     var day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
     return { day: day, time: get("hour") + ":" + get("minute") };
   }
-  function fmt(slots) { return slots.map(function (s) { return s[0] + "–" + s[1]; }).join(" & "); }
+  function uur(t) { return t.replace(/^0/, "").replace(":", "."); }
 
   function renderToday() {
-    var box = document.querySelector("[data-today]");
     var now = belgiumNow();
-    var rows = document.querySelectorAll("[data-day]");
-    rows.forEach(function (row) { row.classList.toggle("is-today", Number(row.getAttribute("data-day")) === now.day); });
-    if (!box) return;
-
-    var state = box.querySelector(".state"), title = box.querySelector("h2"), hours = box.querySelector(".hours");
-    var today = HOURS[now.day];
+    document.querySelectorAll("[data-day]").forEach(function (row) { row.classList.toggle("is-today", Number(row.getAttribute("data-day")) === now.day); });
+    var today = HOURS[now.day], kop, rest = "";
     var current = today.filter(function (s) { return now.time >= s[0] && now.time < s[1]; })[0];
     var later = today.filter(function (s) { return now.time < s[0]; })[0];
-
-    if (current) {
-      state.textContent = "Nu open"; state.classList.add("open");
-      title.textContent = "Open tot " + current[1];
-      hours.textContent = "Vandaag: " + fmt(today);
-    } else if (later) {
-      state.textContent = "Vandaag open";
-      title.textContent = "Open vanaf " + later[0];
-      hours.textContent = "Vandaag: " + fmt(today);
-    } else {
-      state.textContent = "Nu gesloten";
-      for (var i = 1; i <= 7; i++) {
-        var d = (now.day + i) % 7;
-        if (HOURS[d].length) {
-          title.textContent = (i === 1 ? "Morgen" : "Op " + DAYS[d]) + " vanaf " + HOURS[d][0][0];
-          hours.textContent = (i === 1 ? "Morgen" : DAYS[d].charAt(0).toUpperCase() + DAYS[d].slice(1)) + ": " + fmt(HOURS[d]);
-          break;
-        }
-      }
-    }
+    if (current) { kop = "Nu open"; rest = "tot " + uur(current[1]) + " uur"; }
+    else if (later) { kop = "Nu gesloten"; rest = "vandaag weer open om " + uur(later[0]) + " uur"; }
+    else for (var i = 1; i <= 7; i++) { var d = (now.day + i) % 7; if (HOURS[d].length) { kop = "Nu gesloten"; rest = (i === 1 ? "morgen" : DAYS[d]) + " open om " + uur(HOURS[d][0][0]) + " uur"; break; } }
+    document.querySelectorAll("[data-nu]").forEach(function (box) {
+      box.classList.toggle("is-open", !!current);
+      box.querySelector("strong").textContent = kop; box.querySelector("span").textContent = rest;
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     var yr = document.getElementById("yr");
     if (yr) yr.textContent = new Date().getFullYear();
 
-    var toggle = document.querySelector(".menu-toggle"), nav = document.getElementById("nav");
+    var toggle = document.querySelector(".menuknop"), nav = document.getElementById("nav");
     if (toggle && nav) {
       toggle.addEventListener("click", function () {
         var open = nav.classList.toggle("open");
