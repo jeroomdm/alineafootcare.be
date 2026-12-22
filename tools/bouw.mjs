@@ -1,4 +1,5 @@
-// Bouwt index.html (landing "binnenkort"), index2.html (de volledige site, noindex tot de livegang), juridisch.html en 404.html.
+// Bouwt landing/index.html ("binnenkort"), nieuw/index.html (de volledige site, noindex tot de livegang), juridisch.html en 404.html.
+// Adressen (tools/nginx.conf): / toont de landing, /?pagina=nieuw de nieuwe site. Zonder cookie. Livegang: in nginx.conf de standaard op nieuw zetten en hier noindex weg.
 // node tools/bouw.mjs   — teksten staan hier; stijl in assets/style.css, uren ook in assets/site.js (HOURS).
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -9,7 +10,7 @@ const foto = (id, alt, w, h, maten, sizes, prio = false) => `<img src="/assets/f
 const zaak = (extra = {}) => ({ "@type": "HealthAndBeautyBusiness", "@id": "https://www.alineafootcare.be/#zaak", name: "ALINEA Premium Foot Care", alternateName: "Voetatelier Lieven", url: "https://www.alineafootcare.be/", image: "https://www.alineafootcare.be/og-image.jpg", logo: "https://www.alineafootcare.be/icon-512.png", telephone: "+32485085082", email: MAIL, taxID: "BE0766247540", priceRange: "€25–€60", hasMap: KAART.replace("&amp;", "&"), areaServed: "Oostende",
   address: { "@type": "PostalAddress", streetAddress: "Derbylaan 7", postalCode: "8400", addressLocality: "Oostende", addressRegion: "West-Vlaanderen", addressCountry: "BE" },
   openingHoursSpecification: [[["Monday", "Tuesday", "Thursday"], "08:00", "12:30"], [["Monday", "Tuesday", "Thursday"], "13:00", "18:00"], [["Wednesday"], "08:00", "12:30"], [["Wednesday"], "13:00", "16:00"], [["Saturday"], "14:00", "18:00"]].map(([d, o, c]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: d, opens: o, closes: c })), ...extra });
-const oud = lees("index.html"), UM = `<script defer src="https://stats.havenlicht.be/script.js" data-website-id="5608a2b8-8600-407c-8f38-4f717c710b03" data-domains="alineafootcare.be,www.alineafootcare.be"></script>\n` + oud.match(/<script>document\.addEventListener[\s\S]*?<\/script>/)[0];
+const oud = lees("landing/index.html"), UM = `<script defer src="https://stats.havenlicht.be/script.js" data-website-id="5608a2b8-8600-407c-8f38-4f717c710b03" data-domains="alineafootcare.be,www.alineafootcare.be"></script>\n` + oud.match(/<script>document\.addEventListener[\s\S]*?<\/script>/)[0];
 const kop = ({ titel, oms, pad = "/", noindex = false, ld = null, canon = true }) => `<!doctype html>
 <html lang="nl-BE">
 <head>
@@ -44,7 +45,7 @@ const UREN = [[1, "Maandag", "8.00–12.30 en 13.00–18.00"], [2, "Dinsdag", "8
 const nu = `<p class="nu" data-nu><strong>Open op afspraak</strong> <span>maandag tot donderdag en zaterdagnamiddag</span></p>`;
 
 // ---------- landing ----------
-writeFileSync(R + "index.html", `${kop({ titel: "Alinea Premium Foot Care in Oostende | Binnenkort online", oms: "Voetatelier Lieven wordt Alinea Premium Foot Care: 25 jaar professionele voetverzorging in Oostende. Boek online of bel 0485 08 50 82.", ld: [zaak()] })}
+writeFileSync(R + "landing/index.html", `${kop({ titel: "Alinea Premium Foot Care in Oostende | Binnenkort online", oms: "Voetatelier Lieven wordt Alinea Premium Foot Care: 25 jaar professionele voetverzorging in Oostende. Boek online of bel 0485 08 50 82.", ld: [zaak()] })}
 <body class="landing">
 <main id="main" class="land">
   <div class="land__tekst">
@@ -88,7 +89,7 @@ const STEM = [
   ["Zwevend naar buiten gaan, je voeten niet meer voelen? Dat was mijn gevoel na de heerlijke en deskundige behandeling …", "Marleen De Jaegher, juli 2022"],
   ["Vandaag mijn eerste afspraak en dit was fantastisch. De jonge dame genaamd Justine was zeer behulpzaam en vriendelijk.", "Ohh Cedi, november 2022"],
 ];
-writeFileSync(R + "index2.html", `${kop({ titel: "Voetverzorging in Oostende | Alinea Premium Foot Care", oms: "Professionele voetverzorging in Oostende: eelt, likdoorns, ingroeiende nagels, wratten en orthesen op maat. 25 jaar ervaring. Boek online of bel 0485 08 50 82.", noindex: true,
+writeFileSync(R + "nieuw/index.html", `${kop({ titel: "Voetverzorging in Oostende | Alinea Premium Foot Care", oms: "Professionele voetverzorging in Oostende: eelt, likdoorns, ingroeiende nagels, wratten en orthesen op maat. 25 jaar ervaring. Boek online of bel 0485 08 50 82.", noindex: true,
   ld: [zaak({ hasOfferCatalog: { "@type": "OfferCatalog", name: "Behandelingen", itemListElement: PRIJZEN.map(([n, o, p]) => ({ "@type": "Offer", priceCurrency: "EUR", ...(p.startsWith("vanaf") ? { priceSpecification: { "@type": "PriceSpecification", minPrice: 25, priceCurrency: "EUR" } } : { price: p.replace("€ ", "") }), itemOffered: { "@type": "Service", name: n, description: o } })) } }), { "@type": "FAQPage", mainEntity: KLACHTEN.map(([v, a, p]) => ({ "@type": "Question", name: v, acceptedAnswer: { "@type": "Answer", text: `${a} ${p}.` } })) }] })}
 <body>
 <a class="skip" href="#main">Naar de inhoud</a>
